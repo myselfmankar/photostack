@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FolderOpen, Plus } from 'lucide-react';
-import { useAlbums, useCreateAlbum, useDemoMode, useMonthAlbums } from '@/hooks/useApi';
+import { useAlbums, useCreateAlbum, useDemoMode, useMonthAlbums, useTrips } from '@/hooks/useApi';
+import { tripDates } from '@/lib/dates';
 import { MonthAlbum } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -75,6 +76,7 @@ function NewAlbumDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
 export function Albums() {
   const { data: albums = [], isLoading } = useAlbums();
   const { data: months = [] } = useMonthAlbums();
+  const { data: trips = [] } = useTrips();
   const [creating, setCreating] = useState(false);
   const demo = useDemoMode();
 
@@ -127,6 +129,24 @@ export function Albums() {
             </button>
           )}
         </section>
+
+        {trips.length > 0 && (
+          <section>
+            <h2 className="mb-1 text-lg font-semibold">Trips</h2>
+            <p className="mb-4 text-sm text-muted-foreground">Found automatically from when and where photos were taken</p>
+            <div className={tileGrid}>
+              {trips.map((t) => (
+                <AlbumTile
+                  key={t.id}
+                  to={`/trips/${t.id}`}
+                  cover={t.cover_url}
+                  title={t.name}
+                  subtitle={`${tripDates(t)} · ${plural(t.image_count)}`}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {years.map(([year, ms]) => (
           <section key={year}>

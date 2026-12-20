@@ -3,8 +3,7 @@
   "configurations": [
     {
       "name": "photostack",
-      "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--no-sync", "uvicorn", "photostack.main:app", "--port", "8000"],
+      "url": "http://localhost:8000",
       "port": 8000
     }
   ]

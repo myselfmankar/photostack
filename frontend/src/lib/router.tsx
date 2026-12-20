@@ -12,6 +12,8 @@ import { Library } from '@/pages/Library';
 import { LibraryIssue } from '@/pages/LibraryIssue';
 import { ImageDetail } from '@/pages/ImageDetail';
 import { Duplicates } from '@/pages/Duplicates';
+import { Memories } from '@/pages/Memories';
+import { TripDetail } from '@/pages/TripDetail';
 
 // The map pulls in Leaflet (~300 KB), so it loads only when the Map page is opened.
 const MapView = lazy(() => import('@/pages/MapView').then((m) => ({ default: m.MapView })));
@@ -40,6 +42,14 @@ export const router = createBrowserRouter([
       {
         path: 'albums/:id',
         element: <CustomAlbum />,
+      },
+      {
+        path: 'trips/:id',
+        element: <TripDetail />,
+      },
+      {
+        path: 'memories',
+        element: <Memories />,
       },
       {
         path: 'map',

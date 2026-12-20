@@ -8,7 +8,6 @@ import { PhotoBrowser } from '@/components/PhotoBrowser';
 
 const TITLES: Record<Issue, string> = {
   failed: "Files that couldn't be read",
-  video_no_thumbnail: 'Videos without a thumbnail',
   no_date: 'Photos without a date',
   no_location: 'Photos without a location',
   flagged: 'Flagged by integrity checks',

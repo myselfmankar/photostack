@@ -1,7 +1,17 @@
 # Demo photos
 
-The current set (31 photos + 1 duplicate, 8 cities) was fetched from Wikimedia Commons with
-`uv run python scripts/fetch_demo_photos.py`. Credits: [ATTRIBUTION.md](ATTRIBUTION.md).
+The current set (31 photos + 1 duplicate, 8 cities) comes from Wikimedia Commons.
+Credits: [ATTRIBUTION.md](ATTRIBUTION.md).
+
+**Sample dates.** To show "On this day" in the demo, the EXIF date of three photos
+was changed to December 20 in different years (time of day, camera and GPS
+unchanged). They aren't the real capture dates:
+
+| File | Original date | Demo date |
+|---|---|---|
+| `lisbon-1.jpg` | 2015-03-31 | 2022-12-20 |
+| `amsterdam-1.jpg` | 2017-04-02 | 2023-12-20 |
+| `varanasi-1.jpg` | 2015-11-04 | 2024-12-20 |
 
 Photos in this folder are copied into the Docker image and indexed when the
 container starts. Used for the public demo (`DEMO_MODE=true`).

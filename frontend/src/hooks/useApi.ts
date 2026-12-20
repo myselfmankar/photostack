@@ -45,6 +45,22 @@ export const useSearch = (query: string) =>
     enabled: query.trim().length > 0,
   });
 
+/** Today's date in the browser's own time zone, as YYYY-MM-DD. */
+const localDate = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export const useMemories = () => {
+  const date = localDate();
+  return useQuery({ queryKey: ['memories', date], queryFn: () => apiClient.memories(date) });
+};
+
+export const useTrips = () => useQuery({ queryKey: ['trips', 'list'], queryFn: () => apiClient.trips.list() });
+
+export const useTrip = (id: number) =>
+  useQuery({ queryKey: ['trips', 'detail', id], queryFn: () => apiClient.trips.get(id), enabled: Number.isFinite(id) });
+
 export const useMonthAlbums = () =>
   useQuery({ queryKey: ['albums', 'months'], queryFn: () => apiClient.albums.months() });
 

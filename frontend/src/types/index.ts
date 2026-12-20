@@ -16,10 +16,8 @@ export interface Image {
   filename: string;
   upload_date: string;
   status: ImageStatus;
-  media_type: 'photo' | 'video';
+  media_type: 'photo';
   is_favorite: boolean;
-  /** Seconds; videos only, and only when the server has ffmpeg. */
-  duration: number | null;
 
   width: number | null;
   height: number | null;
@@ -71,6 +69,27 @@ export interface Album extends AlbumRef {
   images: Image[];
 }
 
+/** Photos from one earlier year, taken around today's date. */
+export interface Memory {
+  year: number;
+  years_ago: number;
+  images: Image[];
+}
+
+/** An automatic album: photos taken close together in time, named after where. */
+export interface Trip {
+  id: number;
+  name: string;
+  places: string[];
+  country: string | null;
+  start: string;
+  end: string;
+  image_count: number;
+  cover_url: string;
+  /** Only on GET /trips/{id}. */
+  images?: Image[];
+}
+
 export interface FilterOption {
   label: string;
   value: string;
@@ -85,11 +104,10 @@ export interface MapMarker {
   filename: string;
 }
 
-export type Issue = 'failed' | 'no_date' | 'no_location' | 'flagged' | 'video_no_thumbnail';
+export type Issue = 'failed' | 'no_date' | 'no_location' | 'flagged';
 
 export interface LibraryHealth {
   photos: number;
-  videos: number;
   storage: { originals: number; thumbnails: number };
   issues: Record<Issue, number>;
   duplicates: { groups: number; copies: number; wasted_bytes: number };
