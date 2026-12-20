@@ -76,20 +76,3 @@ func TestDHashSurvivesResizeAndReencode(t *testing.T) {
 		t.Error("different images got the same hash")
 	}
 }
-
-func TestParseISO6709(t *testing.T) {
-	lat, lon := ParseISO6709("+18.6096+073.8229+560.1/")
-	if lat == nil || *lat != 18.6096 || *lon != 73.8229 {
-		t.Fatalf("got %v, %v", lat, lon)
-	}
-	if lat, _ := ParseISO6709("nowhere"); lat != nil {
-		t.Fatal("expected nil")
-	}
-}
-
-func TestParseVideoTime(t *testing.T) {
-	got := parseVideoTime("2024-03-01T10:00:00.000000Z")
-	if got == nil || got.Format("2006-01-02T15:04:05") != "2024-03-01T10:00:00" {
-		t.Fatalf("got %v", got)
-	}
-}

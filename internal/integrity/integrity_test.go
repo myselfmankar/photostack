@@ -10,8 +10,8 @@ func TestRealType(t *testing.T) {
 		"jpeg":      {[]byte{0xFF, 0xD8, 0xFF, 0xE0}, JPEG},
 		"png":       {[]byte("\x89PNG\r\n\x1a\n...."), PNG},
 		"heic":      {[]byte("\x00\x00\x00\x18ftypheic"), HEIF},
-		"mp4":       {[]byte("\x00\x00\x00\x18ftypisom"), Video},
-		"webm":      {[]byte{0x1A, 0x45, 0xDF, 0xA3, 0, 0}, Video},
+		"mp4":       {[]byte("\x00\x00\x00\x18ftypisom"), ""},
+		"webm":      {[]byte{0x1A, 0x45, 0xDF, 0xA3, 0, 0}, ""},
 		"text":      {[]byte("hello world"), ""},
 		"too short": {[]byte{0xFF}, ""},
 	}
@@ -25,7 +25,7 @@ func TestRealType(t *testing.T) {
 }
 
 func TestExtensionType(t *testing.T) {
-	if ExtensionType("IMG_1.JPG") != JPEG || ExtensionType("a.mov") != Video || ExtensionType("a.gif") != "" {
+	if ExtensionType("IMG_1.JPG") != JPEG || ExtensionType("a.mov") != "" || ExtensionType("a.gif") != "" {
 		t.Fatal("wrong extension mapping")
 	}
 }

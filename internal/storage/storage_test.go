@@ -45,10 +45,7 @@ func TestURLs(t *testing.T) {
 }
 
 func TestKinds(t *testing.T) {
-	if !IsSupported("a.JPEG") || !IsSupported("clip.mov") || IsSupported("a.gif") {
+	if !IsSupported("a.JPEG") || !IsSupported("b.heic") || IsSupported("clip.mov") || IsSupported("a.gif") {
 		t.Error("IsSupported")
-	}
-	if !IsVideo("a.webm") || IsVideo("a.png") {
-		t.Error("IsVideo")
 	}
 }

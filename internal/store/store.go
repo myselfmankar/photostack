@@ -55,15 +55,14 @@ type AlbumRef struct {
 	Description *string `json:"description"`
 }
 
-// Image is one photo or video with everything known about it.
+// Image is one photo with everything known about it.
 type Image struct {
-	ID         int64    `json:"id"`
-	Filename   string   `json:"filename"`
-	UploadDate Time     `json:"upload_date"`
-	Status     string   `json:"status"`
-	MediaType  string   `json:"media_type"`
-	IsFavorite bool     `json:"is_favorite"`
-	Duration   *float64 `json:"duration"`
+	ID         int64  `json:"id"`
+	Filename   string `json:"filename"`
+	UploadDate Time   `json:"upload_date"`
+	Status     string `json:"status"`
+	MediaType  string `json:"media_type"` // always "photo"
+	IsFavorite bool   `json:"is_favorite"`
 
 	Width     *int   `json:"width"`
 	Height    *int   `json:"height"`
@@ -94,7 +93,7 @@ type Image struct {
 
 // imageColumns is the SELECT list scanned by scanImage, in the same order.
 const imageColumns = `images.id, images.filename, images.upload_date, images.status, images.media_type,
-	images.is_favorite, images.duration, images.width, images.height, images.image_size,
+	images.is_favorite, images.width, images.height, images.image_size,
 	images.fingerprint, images.sha256, images.edited_with, images.trailing_bytes,
 	images.date_taken, images.camera_model, images.lens_model, images.f_number,
 	images.exposure_time, images.iso, images.focal_length,
@@ -103,7 +102,7 @@ const imageColumns = `images.id, images.filename, images.upload_date, images.sta
 func scanImage(row pgx.Row) (Image, error) {
 	var img Image
 	err := row.Scan(&img.ID, &img.Filename, &img.UploadDate, &img.Status, &img.MediaType,
-		&img.IsFavorite, &img.Duration, &img.Width, &img.Height, &img.ImageSize,
+		&img.IsFavorite, &img.Width, &img.Height, &img.ImageSize,
 		&img.Fingerprint, &img.SHA256, &img.EditedWith, &img.TrailingBytes,
 		&img.DateTaken, &img.CameraModel, &img.LensModel, &img.FNumber,
 		&img.ExposureTime, &img.ISO, &img.FocalLength,

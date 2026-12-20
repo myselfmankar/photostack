@@ -17,7 +17,7 @@ import (
 	"github.com/myselfmankar/photostack/internal/store"
 )
 
-// CopyPhotos copies the photos and videos in srcDir into dstDir, never overwriting.
+// CopyPhotos copies the photos in srcDir into dstDir, never overwriting.
 func CopyPhotos(srcDir, dstDir string) (int, error) {
 	entries, err := os.ReadDir(srcDir)
 	if err != nil {

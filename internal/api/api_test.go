@@ -38,6 +38,7 @@ type app struct {
 	t     *testing.T
 	url   string
 	files *storage.Storage
+	store *store.Store
 }
 
 func newApp(t *testing.T, demoMode bool) *app {
@@ -62,7 +63,7 @@ func newAppWithFrontend(t *testing.T, demoMode bool, staticDir string) *app {
 		cancel()
 		ix.Wait()
 	})
-	return &app{t: t, url: srv.URL, files: files}
+	return &app{t: t, url: srv.URL, files: files, store: st}
 }
 
 // do sends a request with an optional JSON body and decodes a JSON response into out.
@@ -185,10 +186,11 @@ func TestUploadRejectsBadFiles(t *testing.T) {
 		data []byte
 		want int
 	}{
-		{"notes.txt", []byte("hello"), http.StatusBadRequest},            // unsupported extension
-		{"fake.jpg", []byte("not really a jpeg"), http.StatusBadRequest}, // contents don't match
-		{"photo.png", jpeg, http.StatusBadRequest},                       // jpeg named .png
-		{".hidden.jpg", jpeg, http.StatusBadRequest},                     // unsafe name
+		{"notes.txt", []byte("hello"), http.StatusBadRequest},                   // unsupported extension
+		{"clip.mp4", []byte("\x00\x00\x00\x18ftypisom"), http.StatusBadRequest}, // videos are out of scope
+		{"fake.jpg", []byte("not really a jpeg"), http.StatusBadRequest},        // contents don't match
+		{"photo.png", jpeg, http.StatusBadRequest},                              // jpeg named .png
+		{".hidden.jpg", jpeg, http.StatusBadRequest},                            // unsafe name
 	}
 	for _, tt := range tests {
 		var body struct{ Detail string }
@@ -460,5 +462,69 @@ func TestServesFrontend(t *testing.T) {
 	}
 	if code := a.do("GET", "/api/v1/nope", nil, nil); code != http.StatusNotFound {
 		t.Errorf("unknown API route with frontend: %d", code)
+	}
+}
+
+func TestMemoriesAndTrips(t *testing.T) {
+	a := newApp(t, false)
+	// A trip to Goa in March 2023: three photos within two days.
+	var goa []image
+	for i, taken := range []string{"2023:03:10 09:00:00", "2023:03:10 18:00:00", "2023:03:11 12:00:00"} {
+		goa = append(goa, a.uploadIndexed(fmt.Sprintf("goa-%d.jpg", i), testutil.JPEG(t, testutil.JPEGOptions{
+			Taken: taken, Color: color.RGBA{R: uint8(40 * i)}, Lat: testutil.Ptr(15.5), Lon: testutil.Ptr(73.8),
+		})))
+	}
+	// A single photo a year earlier: a memory, but not a trip.
+	older := a.uploadIndexed("pune.jpg", testutil.JPEG(t, testutil.JPEGOptions{Taken: "2022:03:12 10:00:00", Color: color.RGBA{B: 200}}))
+	for _, img := range goa {
+		if err := a.store.SetAddress(context.Background(), img.ID, "Baga, Goa, India", "Calangute", "India"); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var memories []struct {
+		Year     int     `json:"year"`
+		YearsAgo int     `json:"years_ago"`
+		Images   []image `json:"images"`
+	}
+	a.do("GET", "/api/v1/memories?date=2025-03-11", nil, &memories)
+	if len(memories) != 2 || memories[0].Year != 2023 || memories[0].YearsAgo != 2 || len(memories[0].Images) != 3 {
+		t.Fatalf("memories: %+v", memories)
+	}
+	if memories[0].Images[0].ID != goa[0].ID || memories[1].Images[0].ID != older.ID {
+		t.Errorf("memory order: %+v", memories)
+	}
+	a.do("GET", "/api/v1/memories?date=2025-08-01", nil, &memories)
+	if len(memories) != 0 {
+		t.Errorf("no photos near August, got %+v", memories)
+	}
+	if code := a.do("GET", "/api/v1/memories?date=March", nil, nil); code != http.StatusUnprocessableEntity {
+		t.Errorf("bad date: %d", code)
+	}
+
+	type trip struct {
+		ID         int64    `json:"id"`
+		Name       string   `json:"name"`
+		Places     []string `json:"places"`
+		Country    *string  `json:"country"`
+		Start      string   `json:"start"`
+		ImageCount int      `json:"image_count"`
+		Images     []image  `json:"images"`
+	}
+	var trips []trip
+	a.do("GET", "/api/v1/trips", nil, &trips)
+	if len(trips) != 1 || trips[0].Name != "Calangute" || trips[0].ImageCount != 3 || trips[0].Images != nil {
+		t.Fatalf("trips: %+v", trips)
+	}
+	if trips[0].Start != "2023-03-10T09:00:00" || *trips[0].Country != "India" {
+		t.Errorf("trip details: %+v", trips[0])
+	}
+
+	var one trip
+	if code := a.do("GET", fmt.Sprintf("/api/v1/trips/%d", trips[0].ID), nil, &one); code != http.StatusOK || len(one.Images) != 3 {
+		t.Fatalf("trip detail: %d %+v", code, one)
+	}
+	if code := a.do("GET", "/api/v1/trips/999999", nil, nil); code != http.StatusNotFound {
+		t.Errorf("missing trip: %d", code)
 	}
 }

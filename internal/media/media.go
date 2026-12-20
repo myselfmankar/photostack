@@ -1,17 +1,14 @@
-// Package media reads what's inside a photo or video: EXIF, GPS, a visual
-// fingerprint, and (through the ffmpeg command line) video metadata and frames.
-// It is pure Go apart from calling ffmpeg; image resizing lives in package thumbnail.
+// Package media reads what's inside a photo: EXIF, GPS and a visual fingerprint.
+// It is pure Go; image resizing lives in package thumbnail.
 package media
 
 import "time"
 
-// Metadata is everything the indexer stores about one file. Nil means unknown.
+// Metadata is everything the indexer stores about one photo. Nil means unknown.
 type Metadata struct {
-	MediaType     string
 	Width         *int
 	Height        *int
 	Size          *int64
-	Duration      *float64
 	Fingerprint   *string
 	SHA256        *string
 	EditedWith    *string

@@ -33,9 +33,16 @@ func New() *Client {
 	return &Client{BaseURL: defaultBaseURL, HTTP: &http.Client{Timeout: 10 * time.Second}}
 }
 
-// Address returns the street address at a position, Unknown when there's none,
+// Place is what a lookup found at a position.
+type Place struct {
+	Address string // full display address
+	City    string // city, town or village; "" if none
+	Country string
+}
+
+// Lookup returns the place at a position (Address is Unknown when there's none),
 // or an error when the lookup failed.
-func (c *Client) Address(ctx context.Context, lat, lon float64) (string, error) {
+func (c *Client) Lookup(ctx context.Context, lat, lon float64) (Place, error) {
 	q := url.Values{
 		"format": {"jsonv2"},
 		"lat":    {strconv.FormatFloat(lat, 'f', -1, 64)},
@@ -43,27 +50,38 @@ func (c *Client) Address(ctx context.Context, lat, lon float64) (string, error) 
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+"/reverse?"+q.Encode(), nil)
 	if err != nil {
-		return "", err
+		return Place{}, err
 	}
 	req.Header.Set("User-Agent", "photostack") // Nominatim's usage policy requires one
 
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return "", err
+		return Place{}, err
 	}
 	defer resp.Body.Close() //nolint:errcheck // read-only
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("nominatim: %s", resp.Status)
+		return Place{}, fmt.Errorf("nominatim: %s", resp.Status)
 	}
 
 	var body struct {
-		DisplayName string `json:"display_name"`
+		DisplayName string            `json:"display_name"`
+		Address     map[string]string `json:"address"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return "", fmt.Errorf("nominatim: %w", err)
+		return Place{}, fmt.Errorf("nominatim: %w", err)
 	}
 	if body.DisplayName == "" {
-		return Unknown, nil
+		return Place{Address: Unknown}, nil
 	}
-	return body.DisplayName, nil
+	return Place{Address: body.DisplayName, City: city(body.Address), Country: body.Address["country"]}, nil
+}
+
+// city picks the most specific settlement name Nominatim gives.
+func city(addr map[string]string) string {
+	for _, key := range []string{"city", "town", "village", "municipality", "county", "state_district", "state"} {
+		if v := addr[key]; v != "" {
+			return v
+		}
+	}
+	return ""
 }

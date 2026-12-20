@@ -58,6 +58,10 @@ func New(cfg Config) http.Handler {
 	mux.HandleFunc("POST /api/v1/albums/{id}/images", s.addToAlbum)
 	mux.HandleFunc("POST /api/v1/albums/{id}/images/remove", s.removeFromAlbum)
 
+	mux.HandleFunc("GET /api/v1/memories", s.memories)
+	mux.HandleFunc("GET /api/v1/trips", s.listTrips)
+	mux.HandleFunc("GET /api/v1/trips/{id}", s.getTrip)
+
 	mux.HandleFunc("GET /api/v1/search", s.search)
 	mux.HandleFunc("GET /api/v1/map/data", s.mapData)
 	mux.HandleFunc("GET /api/v1/filters/cameras", s.listCameras)

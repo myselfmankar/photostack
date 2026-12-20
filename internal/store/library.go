@@ -85,7 +85,6 @@ func (s *Store) Duplicates(ctx context.Context) ([][]Image, error) {
 // Health summarises the library: counts, storage, and what needs attention.
 type Health struct {
 	Photos  int `json:"photos"`
-	Videos  int `json:"videos"`
 	Storage struct {
 		Originals  int64 `json:"originals"`
 		Thumbnails int64 `json:"thumbnails"`
@@ -118,13 +117,12 @@ func (s *Store) LibraryHealth(ctx context.Context, derivedBytes int64) (*Health,
 
 	var filters strings.Builder
 	counts := make([]int, len(names))
-	dest := []any{&h.Photos, &h.Videos, &h.Storage.Originals}
+	dest := []any{&h.Photos, &h.Storage.Originals}
 	for i, name := range names {
 		fmt.Fprintf(&filters, ", count(*) FILTER (WHERE %s)", Issues[name])
 		dest = append(dest, &counts[i])
 	}
-	err := s.db.QueryRow(ctx, `SELECT count(*) FILTER (WHERE media_type = 'photo'),
-		count(*) FILTER (WHERE media_type = 'video'), COALESCE(sum(image_size), 0)::bigint`+
+	err := s.db.QueryRow(ctx, `SELECT count(*), COALESCE(sum(image_size), 0)::bigint`+
 		filters.String()+" FROM images").Scan(dest...)
 	if err != nil {
 		return nil, err

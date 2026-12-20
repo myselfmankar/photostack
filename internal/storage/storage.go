@@ -24,7 +24,6 @@ const URLPrefix = "/uploads"
 
 var (
 	photoExtensions = []string{".png", ".jpg", ".jpeg", ".heic", ".heif"}
-	videoExtensions = []string{".mp4", ".mov", ".m4v", ".webm"}
 	needsPreview    = []string{".heic", ".heif"}
 )
 
@@ -104,11 +103,9 @@ func DisplayURL(name string) string {
 	return URLPrefix + "/" + name
 }
 
-// IsSupported reports whether the file is a photo or video PhotoStack can index.
-func IsSupported(name string) bool { return hasExt(name, photoExtensions) || IsVideo(name) }
-
-// IsVideo reports whether the file is a video.
-func IsVideo(name string) bool { return hasExt(name, videoExtensions) }
+// IsSupported reports whether the file is a photo PhotoStack can index.
+// Videos are left out on purpose to keep the scope small.
+func IsSupported(name string) bool { return hasExt(name, photoExtensions) }
 
 // NeedsPreview reports whether browsers can't show the original, so a WebP preview is made.
 func NeedsPreview(name string) bool { return hasExt(name, needsPreview) }

@@ -12,14 +12,17 @@ a map, and finds duplicates. A small, understandable Google Photos you run yours
 
 - **Timeline**: every photo, grouped by day, keeping its real shape
 - **Reads your photos**: date, camera, lens, exposure and GPS from EXIF; iPhone HEIC included
-- **Videos**: MP4, MOV and WebM with thumbnails, duration, date and place
 - **Albums**: your own albums, plus automatic month albums
+- **Trips**: photos taken close together are grouped into trip albums, named after where they were taken ("Goa · Sep 3 – 5, 2015")
+- **On this day**: photos from around today's date in earlier years, at the top of the timeline
 - **Map**: photos on a map, with street addresses (OpenStreetMap)
 - **Search**: by place, camera, tag or file name
 - **Duplicates**: exact copies are refused at upload (SHA-256); resized or re-saved copies are grouped (dHash)
 - **Integrity checks**: real file type, signs of editing, data hidden after the image
 - **Library health**: what needs fixing, with a retry button
 - **Optional AI tags** with a Gemini key
+
+Photos only (JPG, PNG, HEIC). Videos are left out on purpose to keep the scope small.
 
 ## Run it
 
@@ -71,7 +74,7 @@ upload flow and the design decisions.
 Everything runs in containers:
 
 ```bash
-docker compose run --rm test          # Go tests against a throwaway Postgres
+docker compose run --rm test          # Go tests against a throwaway Postgres (source is mounted: no rebuild)
 docker compose up --build             # the app
 ```
 
@@ -84,7 +87,13 @@ it proxies `/api` and `/uploads` to the app on port 8000.
   against Postgres, frontend typecheck and build, Docker build.
 - **Release** (push to `main` or a `v*` tag): publishes the image to
   `ghcr.io/myselfmankar/photostack`.
-- **Demo**: Render deploys `main` from `render.yaml` (free web service + free Postgres).
+- **Demo**: Render deploys `main` from `render.yaml`. The demo image bundles its own
+  throwaway Postgres (`WITH_POSTGRES=true`), so it needs no external database:
+
+  ```bash
+  docker build --build-arg WITH_POSTGRES=true -t photostack-demo .
+  docker run --rm -e DEMO_MODE=true -p 8000:8000 photostack-demo
+  ```
 
 ## License
 

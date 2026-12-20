@@ -12,12 +12,11 @@ import (
 	"strings"
 
 	"github.com/myselfmankar/photostack/internal/integrity"
-	"github.com/myselfmankar/photostack/internal/media"
 	"github.com/myselfmankar/photostack/internal/storage"
 	"github.com/myselfmankar/photostack/internal/store"
 )
 
-const maxUploadBytes = 4 << 30 // 4 GiB, enough for long phone videos
+const maxUploadBytes = 200 << 20 // 200 MiB, well above any phone or camera photo
 
 // headWriter keeps the first len(buf) bytes written to it, for file-type sniffing.
 type headWriter struct {
@@ -50,7 +49,7 @@ func (s *server) uploadImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Stream to a temp file in the uploads folder while hashing, so videos never sit in memory.
+	// Stream to a temp file in the uploads folder while hashing, so large files never sit in memory.
 	tmp, err := os.CreateTemp(s.Files.Root, ".upload-*")
 	if err != nil {
 		s.serverError(w, r, err)
@@ -271,15 +270,11 @@ func (s *server) libraryHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, health)
 }
 
-// reindex indexes the files with an issue again, in the background.
+// reindex indexes the files that failed again, in the background.
 func (s *server) reindex(w http.ResponseWriter, r *http.Request) {
 	issue := r.URL.Query().Get("issue")
-	if issue != "failed" && issue != "video_no_thumbnail" {
-		writeError(w, http.StatusUnprocessableEntity, "issue must be 'failed' or 'video_no_thumbnail'")
-		return
-	}
-	if issue == "video_no_thumbnail" && !media.FFmpegAvailable() {
-		writeError(w, http.StatusConflict, "Install ffmpeg on the server first")
+	if issue != "failed" {
+		writeError(w, http.StatusUnprocessableEntity, "issue must be 'failed'")
 		return
 	}
 	ids, err := s.Store.IDsWithIssue(r.Context(), issue)

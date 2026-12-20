@@ -36,6 +36,11 @@ services:
       context: .
       target: build
     command: go test ./...
+    # The source is mounted, so tests run your current code without rebuilding the image.
+    volumes:
+      - .:/src
+      - gocache:/root/.cache/go-build
+      - gomod:/go/pkg/mod
     environment:
       TEST_DATABASE_URL: postgres://test:test@testdb:5432/test?sslmode=disable
     depends_on:
@@ -59,3 +64,5 @@ services:
 volumes:
   uploads:
   pgdata:
+  gocache:
+  gomod:

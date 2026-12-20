@@ -1,4 +1,4 @@
-import { Album, AlbumSummary, Image, Issue, LibraryHealth, MapMarker, MonthAlbum } from '@/types';
+import { Album, AlbumSummary, Image, Issue, LibraryHealth, MapMarker, Memory, MonthAlbum, Trip } from '@/types';
 
 // Same origin by default: in production FastAPI serves this app and the API together,
 // and in `npm run dev` Vite proxies /api and /uploads to the backend (vite.config.ts).
@@ -144,6 +144,13 @@ export const apiClient = {
         `/api/v1/images/${id}/favorite`,
         { method: 'POST' }
       ),
+  },
+
+  memories: (date: string) => apiClient.request<Memory[]>(`/api/v1/memories?date=${date}`),
+
+  trips: {
+    list: () => apiClient.request<Trip[]>('/api/v1/trips'),
+    get: (id: number) => apiClient.request<Trip>(`/api/v1/trips/${id}`),
   },
 
   albums: {

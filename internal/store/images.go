@@ -12,11 +12,10 @@ import (
 // condition, so the count on the Library page and the list you get by clicking
 // it can never disagree.
 var Issues = map[string]string{
-	"failed":             "status = 'failed'",
-	"no_date":            "status = 'completed' AND date_taken IS NULL",
-	"no_location":        "status = 'completed' AND latitude IS NULL",
-	"flagged":            "status = 'completed' AND (edited_with IS NOT NULL OR trailing_bytes > 0)",
-	"video_no_thumbnail": "status = 'completed' AND media_type = 'video' AND width IS NULL",
+	"failed":      "status = 'failed'",
+	"no_date":     "status = 'completed' AND date_taken IS NULL",
+	"no_location": "status = 'completed' AND latitude IS NULL",
+	"flagged":     "status = 'completed' AND (edited_with IS NOT NULL OR trailing_bytes > 0)",
 }
 
 var imageOrder = map[string]string{
@@ -169,7 +168,7 @@ func (s *Store) DeleteImages(ctx context.Context, ids []int64) ([]string, error)
 
 // QueueFile makes sure a row exists for the file and is marked "processing".
 // It returns the row id and whether it needs indexing (false when already completed).
-func (s *Store) QueueFile(ctx context.Context, name, mediaType string) (int64, bool, error) {
+func (s *Store) QueueFile(ctx context.Context, name string) (int64, bool, error) {
 	var id int64
 	var status string
 	err := s.db.QueryRow(ctx, "SELECT id, status FROM images WHERE filename = $1", name).Scan(&id, &status)
@@ -182,8 +181,7 @@ func (s *Store) QueueFile(ctx context.Context, name, mediaType string) (int64, b
 		return 0, false, err
 	}
 	err = s.db.QueryRow(ctx,
-		"INSERT INTO images (filename, status, media_type) VALUES ($1, 'processing', $2) RETURNING id",
-		name, mediaType).Scan(&id)
+		"INSERT INTO images (filename, status) VALUES ($1, 'processing') RETURNING id", name).Scan(&id)
 	return id, true, err
 }
 
@@ -196,13 +194,13 @@ func (s *Store) SetStatus(ctx context.Context, status string, ids ...int64) erro
 // SaveIndexResult stores what the indexer extracted and marks the image completed.
 func (s *Store) SaveIndexResult(ctx context.Context, id int64, md media.Metadata) error {
 	_, err := s.db.Exec(ctx, `
-		UPDATE images SET status = 'completed', media_type = $2,
-			width = $3, height = $4, image_size = $5, duration = $6,
-			fingerprint = $7, sha256 = $8, edited_with = $9, trailing_bytes = $10,
-			date_taken = $11, camera_model = $12, lens_model = $13, f_number = $14,
-			exposure_time = $15, iso = $16, focal_length = $17, latitude = $18, longitude = $19
+		UPDATE images SET status = 'completed',
+			width = $2, height = $3, image_size = $4,
+			fingerprint = $5, sha256 = $6, edited_with = $7, trailing_bytes = $8,
+			date_taken = $9, camera_model = $10, lens_model = $11, f_number = $12,
+			exposure_time = $13, iso = $14, focal_length = $15, latitude = $16, longitude = $17
 		WHERE id = $1`,
-		id, md.MediaType, md.Width, md.Height, md.Size, md.Duration,
+		id, md.Width, md.Height, md.Size,
 		md.Fingerprint, md.SHA256, md.EditedWith, md.TrailingBytes,
 		md.DateTaken, md.CameraModel, md.LensModel, md.FNumber,
 		md.ExposureTime, md.ISO, md.FocalLength, md.Latitude, md.Longitude)
@@ -253,9 +251,10 @@ func (s *Store) MissingAddresses(ctx context.Context) ([]GeoPoint, error) {
 	return points, err
 }
 
-// SetAddress stores the looked-up street address.
-func (s *Store) SetAddress(ctx context.Context, id int64, address string) error {
-	_, err := s.db.Exec(ctx, "UPDATE images SET address = $2 WHERE id = $1", id, address)
+// SetAddress stores the looked-up street address, and the city and country ("" for unknown).
+func (s *Store) SetAddress(ctx context.Context, id int64, address, city, country string) error {
+	_, err := s.db.Exec(ctx, "UPDATE images SET address = $2, city = NULLIF($3, ''), country = NULLIF($4, '') WHERE id = $1",
+		id, address, city, country)
 	return err
 }
 

@@ -7,7 +7,6 @@ import {
   CircleCheck,
   Copy,
   FileWarning,
-  Film,
   MapPinOff,
   RotateCw,
   ShieldAlert,
@@ -31,13 +30,6 @@ const ISSUES: { issue: Issue; icon: LucideIcon; title: (n: number) => string; wh
     title: (n) => `${plural(n, 'file')} couldn't be read`,
     why: "They're damaged or not really images, so they don't appear anywhere else. Replace the file, then retry.",
     retry: 'Retry',
-  },
-  {
-    issue: 'video_no_thumbnail',
-    icon: Film,
-    title: (n) => `${plural(n, 'video')} without a thumbnail`,
-    why: 'They were added before ffmpeg was installed on the server.',
-    retry: 'Re-index',
   },
   {
     issue: 'no_date',
@@ -159,9 +151,8 @@ export function Library() {
     <Page title="Library">
       {health && (
         <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             <Stat label="Photos" value={health.photos.toLocaleString()} />
-            <Stat label="Videos" value={health.videos.toLocaleString()} />
             <Stat label="Originals" value={formatBytes(health.storage.originals)} />
             <Stat label="Thumbnails & previews" value={formatBytes(health.storage.thumbnails)} />
           </div>

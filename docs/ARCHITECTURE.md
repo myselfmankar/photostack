@@ -13,7 +13,7 @@ Go server (cmd/photostack)
    ├── internal/api        HTTP handlers (net/http): validate input, call store, write JSON
    ├── internal/store      every SQL query (pgx, no ORM)
    ├── internal/indexer    worker goroutines: file -> database row; geocoder goroutine
-   ├── internal/media      EXIF, GPS, dHash fingerprint, ffprobe/ffmpeg for videos
+   ├── internal/media      EXIF, GPS, dHash fingerprint
    ├── internal/thumbnail  WebP thumbnails and HEIC previews (libvips via govips, cgo)
    ├── internal/integrity  file type, SHA-256, hidden data, editing software
    ├── internal/storage    the only code that knows the uploads/ folder layout
@@ -95,7 +95,9 @@ failed before.
 | **Geocoding in its own goroutine** | Nominatim allows one request per second, so a single goroutine works through photos missing an address, woken whenever a photo with GPS is saved. |
 | **libvips for images** | Go's standard library can't decode HEIC or encode WebP. libvips does both, fast and with little memory; it needs cgo, which is fine because the app is built and run in Docker. |
 | **Two kinds of duplicate check** | SHA-256 of the bytes refuses exact copies at upload. A 64-bit dHash (9×8 grayscale, compare neighbours) groups resized or re-saved copies. |
-| **Videos via the ffmpeg command line, never converted** | `ffprobe` gives size, duration, date and GPS; one `ffmpeg` frame becomes the thumbnail. The original is played as-is. |
+| **Trips are computed, not stored** | A trip is a run of dated photos with no gap over 48 hours, at least 3 photos, and a known place; it's named after its most-photographed cities (city and country come from the same Nominatim lookup as the address). Recomputing on each request costs one indexed query, and trips can never go stale when photos are added or deleted. A trip's id is its first photo's id. |
+| **On this day** | Photos within 3 days of today's month and day in earlier years, grouped by year. The browser sends its local date, so "today" matches the user's time zone. |
+| **Photos only, no video** | Left out on purpose to keep the scope small: video needs ffmpeg in the image (~80 MB), a player, and format fallbacks. Uploads of other types get 400. |
 | **AI only as an optional plugin** | The tagger is off without an API key, sends just the thumbnail, and runs after the photo is saved. |
 | **Interfaces where they're consumed** | The indexer defines small `Geocoder` and `Tagger` interfaces; they stay nil when a feature is off, and tests can swap them. |
 | **Same API as before** | The React app was kept unchanged: routes and JSON shapes match the previous Python backend. |

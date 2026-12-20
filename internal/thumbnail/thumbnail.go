@@ -45,15 +45,6 @@ func FromFile(src, thumbPath, previewPath string) (Result, error) {
 	return write(img, thumbPath, previewPath)
 }
 
-// FromBytes is FromFile for an encoded image in memory (a video frame).
-func FromBytes(data []byte, thumbPath string) (Result, error) {
-	img, err := vips.NewImageFromBuffer(data)
-	if err != nil {
-		return Result{}, fmt.Errorf("open image: %w", err)
-	}
-	return write(img, thumbPath, "")
-}
-
 func write(img *vips.ImageRef, thumbPath, previewPath string) (Result, error) {
 	defer img.Close()
 	if err := img.AutoRotate(); err != nil {
