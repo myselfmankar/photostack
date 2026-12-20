@@ -1,14 +1,61 @@
-# Run PhotoStack locally: docker compose up --build, then open http://localhost:8000
+# Run PhotoStack: docker compose up --build, then open http://localhost:8000
+# Run the tests:  docker compose run --rm test
 services:
-  photostack:
+  app:
     build: .
     ports:
       - "8000:8000"
-    volumes:
-      - photostack_data:/data  # database + uploads survive restarts
     environment:
-      DEMO_MODE: "false"
-      # GEMINI_API_KEY: ""  # optional AI tagging (image includes no AI extra by default)
+      DATABASE_URL: postgres://${POSTGRES_USER:-photostack}:${POSTGRES_PASSWORD:-photostack}@db:5432/${POSTGRES_DB:-photostack}?sslmode=disable
+      DEMO_MODE: ${DEMO_MODE:-false}
+      GEOCODING_ENABLED: ${GEOCODING_ENABLED:-true}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - uploads:/data # photos, thumbnails and previews
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-photostack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-photostack}
+      POSTGRES_DB: ${POSTGRES_DB:-photostack}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 2s
+      retries: 30
+
+  # Tests: the Go build image against a throwaway database.
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: build
+    command: go test ./...
+    environment:
+      TEST_DATABASE_URL: postgres://test:test@testdb:5432/test?sslmode=disable
+    depends_on:
+      testdb:
+        condition: service_healthy
+
+  testdb:
+    profiles: [test]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test"]
+      interval: 2s
+      retries: 30
 
 volumes:
-  photostack_data:
+  uploads:
+  pgdata:

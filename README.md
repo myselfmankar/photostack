@@ -2,8 +2,7 @@
 
 A self-hosted photo library. Drop in your photos and PhotoStack reads when and
 where they were taken, builds a timeline, groups them into albums, puts them on
-a map, and finds duplicates. Think a small, understandable Google Photos you run
-yourself.
+a map, and finds duplicates. A small, understandable Google Photos you run yourself.
 
 **[Website](https://myselfmankar.github.io/photostack/) · [Live demo](https://photostack.onrender.com)** (read-only, sample photos)
 
@@ -11,82 +10,81 @@ yourself.
 
 ## Features
 
-- **Timeline**: every photo, grouped by day, keeping its real shape (portrait stays portrait)
+- **Timeline**: every photo, grouped by day, keeping its real shape
 - **Reads your photos**: date, camera, lens, exposure and GPS from EXIF; iPhone HEIC included
-- **Videos**: MP4, MOV and WebM with thumbnails, duration, date and place (needs ffmpeg; included in the Docker image)
+- **Videos**: MP4, MOV and WebM with thumbnails, duration, date and place
 - **Albums**: your own albums, plus automatic month albums
-- **Map**: photos on a map as thumbnails, with street addresses (OpenStreetMap)
+- **Map**: photos on a map, with street addresses (OpenStreetMap)
 - **Search**: by place, camera, tag or file name
-- **Duplicates**: finds copies even when resized or re-saved, keeps the original
-- **Integrity checks**: real file type, SHA-256, signs of editing, data hidden after the image
-- **Library health**: what needs fixing (unreadable files, no date, no location, duplicates), with a retry button
-- **Light and dark mode**, works on phones
-- **Optional AI tags**: off by default; with a Gemini key, photos get descriptive tags
+- **Duplicates**: exact copies are refused at upload (SHA-256); resized or re-saved copies are grouped (dHash)
+- **Integrity checks**: real file type, signs of editing, data hidden after the image
+- **Library health**: what needs fixing, with a retry button
+- **Optional AI tags** with a Gemini key
 
 ## Run it
 
-**Docker** (simplest):
+PhotoStack runs in Docker. You need [Docker](https://docs.docker.com/get-docker/) and nothing else.
 
 ```bash
 docker compose up --build
 ```
 
-Open http://localhost:8000. Photos and the database live in the `photostack_data` volume.
+Open http://localhost:8000. Photos live in the `uploads` volume, the database in `pgdata`.
 
-**For development** (needs [uv](https://docs.astral.sh/uv/), Node 20+, and optionally [ffmpeg](https://ffmpeg.org/download.html) for video thumbnails):
+To try it with the sample photos in `demo-photos/` (read-only):
 
 ```bash
-uv sync
-npm --prefix frontend install
-npm --prefix frontend run build
-uv run uvicorn photostack.main:app --reload
+DEMO_MODE=true docker compose up --build
 ```
-
-You can also copy photos straight into `uploads/`; they're indexed at startup.
 
 ### Settings
 
-All optional, via environment variables or a `.env` file (see `.env.example`):
+Set these in a `.env` file next to `docker-compose.yml` (see `.env.example`). All are optional.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///./photostack.db` | Any SQLAlchemy URL; Postgres needs `uv sync --extra postgres` |
-| `UPLOADS_DIR` | `uploads` | Where photos, thumbnails and previews are stored |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `photostack` | Database credentials |
 | `GEOCODING_ENABLED` | `true` | Look up street addresses for GPS positions |
-| `GEMINI_API_KEY` | unset | Turns on AI tagging (needs `uv sync --extra ai`). Sends 400px thumbnails to Google |
-| `DEMO_MODE` | `false` | Public demo: fully read-only, with example albums from `demo-photos/albums.json` |
+| `GEMINI_API_KEY` | unset | Turns on AI tagging. Sends 400px thumbnails to Google |
+| `DEMO_MODE` | `false` | Read-only demo seeded from `demo-photos/` |
 
 ## How it works
 
-FastAPI backend, React frontend, SQLite by default. Uploads return immediately;
-a background task reads EXIF, makes WebP thumbnails, fingerprints the image for
-duplicate detection, and then (optionally) geocodes and tags it.
+A Go server (standard library `net/http`) serves the JSON API, the photos and the
+React app from one container, with Postgres next to it. Uploads return
+immediately; a pool of goroutines reads EXIF, makes WebP thumbnails with libvips,
+fingerprints the image, and then (optionally) geocodes and tags it.
+
+```
+cmd/photostack/   entry point: config → database → indexer → HTTP server
+internal/         api, store (SQL), indexer, media, thumbnail, storage, ...
+migrations/       SQL schema, applied at startup
+frontend/         React + TypeScript + Tailwind
+demo-photos/      sample library for the demo and for trying things out
+```
 
 See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the data model, the
-upload flow, and why each design decision was made.
-
-```
-photostack/   backend: routers → crud → models; indexer, integrity, storage
-frontend/     React + TypeScript + Tailwind
-tests/        pytest, runs offline against SQLite
-```
+upload flow and the design decisions.
 
 ## Development
 
+Everything runs in containers:
+
 ```bash
-uv run pytest                          # backend tests
-uv run ruff check && uv run ruff format --check
-npm --prefix frontend run typecheck
+docker compose run --rm test          # Go tests against a throwaway Postgres
+docker compose up --build             # the app
 ```
 
-## Deploying the demo
+The frontend can run on its own with hot reload (`npm --prefix frontend run dev`);
+it proxies `/api` and `/uploads` to the app on port 8000.
 
-The public demo runs on [Render](https://render.com)'s free tier from `render.yaml`
-(Dashboard → New → Blueprint → this repo). It runs the Docker image with
-`DEMO_MODE=true`: read-only, seeded with `demo-photos/` on every start, no AI.
-Free instances sleep when idle, so the first visit can take up to a minute.
+## CI/CD
 
-The project website is `docs/index.html`, published with GitHub Pages from `/docs`.
+- **CI** (every pull request and push to `main`): `go vet`, golangci-lint, Go tests
+  against Postgres, frontend typecheck and build, Docker build.
+- **Release** (push to `main` or a `v*` tag): publishes the image to
+  `ghcr.io/myselfmankar/photostack`.
+- **Demo**: Render deploys `main` from `render.yaml` (free web service + free Postgres).
 
 ## License
 

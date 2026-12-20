@@ -1,12 +1,12 @@
 .env
-
-Gemini.md
-ref
-__pycache__/
-.venv/
-*.db
 *.log
-.pytest_cache/
-.ruff_cache/
 uploads/
 *.tsbuildinfo
+/photostack
+*.exe
+# leftovers from the Python version
+.venv/
+__pycache__/
+*.db
+.pytest_cache/
+.ruff_cache/
