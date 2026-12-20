@@ -18,100 +18,88 @@
     <style>
       :root {
         --bg: #ffffff;
-        --fg: #1a2030;
-        --muted: #636b7a;
-        --soft: #f3f4f7;
-        --line: #e3e5ea;
+        --fg: #1f2430;
+        --muted: #6b7280;
+        --soft: #f6f7f9;
+        --line: #e8eaee;
         --primary: #3b55d9;
-        --primary-soft: #eef1fd;
-        --radius: 14px;
+        --radius: 10px;
         color-scheme: light;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #111317;
-          --fg: #e8eaee;
-          --muted: #9aa1ad;
-          --soft: #1b1e24;
-          --line: #262a31;
-          --primary: #8a9cf5;
-          --primary-soft: #1d2340;
-          color-scheme: dark;
-        }
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--fg);
-        font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font: 15px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
         -webkit-font-smoothing: antialiased;
       }
       a { color: inherit; }
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+      code { font-size: 13px; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
 
-      header { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-      .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; text-decoration: none; }
-      .logo svg { width: 30px; height: 30px; }
+      header { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--line); }
+      .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; text-decoration: none; }
+      .logo svg { width: 24px; height: 24px; }
       .logo rect.bg { fill: var(--primary); }
-      nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 15px; }
+      nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 14px; }
       nav a:hover { color: var(--fg); }
 
-      .hero { text-align: center; padding: 56px 0 40px; }
-      .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 16px; }
-      .hero p { color: var(--muted); font-size: clamp(17px, 2.4vw, 20px); max-width: 640px; margin: 0 auto 32px; }
-      .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .hero { text-align: center; padding: 64px 0 36px; }
+      .hero h1 { font-size: clamp(28px, 4.5vw, 38px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; }
+      .hero p { color: var(--muted); font-size: 16px; max-width: 520px; margin: 0 auto 24px; }
+      .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
       .btn {
-        display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
-        font-weight: 500; text-decoration: none; border: 1px solid var(--line);
+        display: inline-flex; align-items: center; padding: 9px 18px; border-radius: 8px;
+        font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid var(--line);
       }
       .btn.primary { background: var(--primary); color: #fff; border-color: transparent; }
       .btn.primary:hover { filter: brightness(1.08); }
       .btn:not(.primary):hover { background: var(--soft); }
-      .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+      .note, .hero .note { color: var(--muted); font-size: 13px; margin: 14px auto 0; }
 
       .shot {
         display: block; width: 100%; height: auto; border-radius: var(--radius);
-        border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(20, 30, 60, 0.25);
+        border: 1px solid var(--line); box-shadow: 0 8px 24px -12px rgba(20, 30, 60, 0.18);
       }
-      .hero-shot { margin: 8px 0 88px; }
+      .hero-shot { margin: 8px 0 64px; }
 
-      section { padding: 8px 0 72px; }
-      h2 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -0.02em; margin: 0 0 12px; }
-      .lead { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 0 40px; }
+      section.wrap { padding-top: 8px; padding-bottom: 56px; }
+      h2 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 8px; }
+      .lead { color: var(--muted); font-size: 15px; margin: 0 0 32px; }
 
-      .feature { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; margin-bottom: 72px; }
+      .feature { display: grid; grid-template-columns: 1fr 1.5fr; gap: 36px; align-items: center; padding: 36px 0; border-top: 1px solid var(--line); }
       .feature:nth-of-type(even) .text { order: 2; }
-      .feature h3 { font-size: 22px; margin: 0 0 10px; letter-spacing: -0.01em; }
+      .feature h3 { font-size: 18px; margin: 0 0 6px; }
       .feature p { color: var(--muted); margin: 0; }
 
-      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      .card { background: var(--soft); border-radius: var(--radius); padding: 22px; }
-      .card h4 { margin: 0 0 6px; font-size: 16px; }
-      .card p { margin: 0; color: var(--muted); font-size: 15px; }
+      #more { background: var(--soft); max-width: none; padding: 56px 0 64px; }
+      #more h2 { font-size: 30px; font-weight: 500; margin-bottom: 36px; }
+      .more { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 28px; }
+      .more li { display: flex; gap: 14px; align-items: flex-start; }
+      .more .icon { flex: none; width: 44px; height: 44px; border-radius: 8px; background: #e7e9ee; display: grid; place-items: center; }
+      .more .icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
+      .more b { display: block; font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+      .more span { color: #4b5160; font-size: 14px; }
 
-      .how { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-      .how li { display: flex; gap: 16px; align-items: baseline; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); }
-      .how li::before {
-        counter-increment: step; content: counter(step); flex: none; width: 28px; height: 28px; border-radius: 50%;
-        display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 14px;
+      /* Stand-in for a screenshot that isn't taken yet (same 16:10 shape as the real ones). */
+      .shot-placeholder {
+        aspect-ratio: 16 / 10; width: 100%; border-radius: var(--radius); border: 1px dashed #cfd3da;
+        background: var(--soft); display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 14px;
       }
-      .how b { font-weight: 600; }
-      .how span { color: var(--muted); }
 
-      .cta { text-align: center; background: var(--primary-soft); border-radius: 24px; padding: 56px 24px; margin-bottom: 64px; }
-      .cta p { color: var(--muted); margin: 0 auto 28px; max-width: 520px; }
+      .cta { text-align: center; padding: 48px 0 56px; }
+      .cta p { color: var(--muted); margin: 0 auto 20px; }
 
-      footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
-      footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 13px; }
+      footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-      @media (max-width: 760px) {
+      @media (max-width: 700px) {
         nav a:not(.gh) { display: none; }
-        .feature { grid-template-columns: 1fr; gap: 20px; margin-bottom: 56px; }
+        .feature { grid-template-columns: 1fr; gap: 16px; }
         .feature:nth-of-type(even) .text { order: 0; }
-        .grid { grid-template-columns: 1fr; }
-        .hero { padding-top: 32px; }
-        .hero-shot { margin-bottom: 56px; }
+        .more { grid-template-columns: 1fr; }
+        .hero { padding-top: 40px; }
       }
     </style>
   </head>
@@ -126,25 +114,23 @@
         PhotoStack
       </a>
       <nav>
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
         <a class="gh" href="https://github.com/myselfmankar/photostack">GitHub</a>
       </nav>
     </header>
 
     <main>
       <div class="wrap hero">
-        <h1>Your photos, on your own server.</h1>
+        <h1>Your photos, organized for you.</h1>
         <p>
-          PhotoStack is a small, self-hosted photo library. Drop in your photos and it reads when and where
-          they were taken, builds a timeline, puts them on a map and finds duplicates.
+          A private photo library you run yourself. Drop in your photos and PhotoStack puts them in order,
+          on a map and into albums. No cloud, no subscription.
         </p>
         <div class="buttons">
           <!-- Demo URL: also used in the "See it with real photos" button below. -->
           <a class="btn primary" id="demo" href="https://photostack.onrender.com">Try the live demo →</a>
-          <a class="btn" href="https://github.com/myselfmankar/photostack">View on GitHub</a>
+          <a class="btn" href="https://github.com/myselfmankar/photostack#run-it">Get started</a>
         </div>
-        <p class="note">The demo is read-only and uses freely licensed photos from Wikimedia Commons. On the free tier it sleeps when idle, so the first visit can take up to a minute.</p>
+        <p class="note">The demo is read-only and uses freely licensed photos. On the free tier it sleeps when idle, so the first visit can take up to a minute.</p>
       </div>
 
       <div class="wrap">
@@ -153,25 +139,11 @@
       </div>
 
       <section class="wrap" id="features">
-        <h2>Everything a photo library needs. Nothing it doesn't.</h2>
-        <p class="lead">No accounts to sync, no cloud, no AI required. Point it at your photos and it does the rest.</p>
-
+        
         <div class="feature">
           <div class="text">
-            <h3>Every detail, read for you</h3>
-            <p>
-              Date, camera, lens, aperture, shutter and ISO straight from the file, the street address from the
-              GPS position, and the albums it belongs to. iPhone HEIC photos and phone videos included.
-            </p>
-          </div>
-          <img class="shot" src="screenshots/viewer.webp" width="1440" height="900"
-            alt="Photo viewer with an info panel: camera, exposure, address and integrity check" />
-        </div>
-
-        <div class="feature">
-          <div class="text">
-            <h3>Your trips, on a map</h3>
-            <p>Every photo with a location becomes a pin. Zoom in on a city and see what you shot there.</p>
+            <h3>See where you've been</h3>
+            <p>Every photo with a location lands on a map, with the street name. Zoom in on a city and relive the trip.</p>
           </div>
           <img class="shot" src="screenshots/map.webp" width="1440" height="900"
             alt="World map with clusters of photos in India, Portugal, the Netherlands and Iceland" />
@@ -188,45 +160,50 @@
 
         <div class="feature">
           <div class="text">
-            <h3>Knows what needs fixing</h3>
-            <p>
-              Files that couldn't be read, photos without a date or a location, duplicates wasting space, and
-              files that were edited or carry hidden data. Each with a link to the photos behind it.
-            </p>
+            <h3>No more copies</h3>
+            <p>Finds duplicates, even resized or re-saved ones, and shows what else needs a look, so your library stays clean.</p>
           </div>
           <img class="shot" src="screenshots/library.webp" width="1440" height="900"
-            alt="Library health page listing photos without a date, without a location, and duplicates" />
-        </div>
-
-        <div class="grid">
-          <div class="card"><h4>Search</h4><p>By place, camera, tag or file name. Every word has to match.</p></div>
-          <div class="card"><h4>Duplicates</h4><p>Finds copies even when resized or re-saved, and keeps the original.</p></div>
-          <div class="card"><h4>Integrity checks</h4><p>Real file type, SHA-256, editing software, data hidden after the image.</p></div>
-          <div class="card"><h4>Videos</h4><p>MP4, MOV and WebM with thumbnails, duration, date and place.</p></div>
-          <div class="card"><h4>Light and dark</h4><p>Works on desktop and phones, with a dark mode that remembers you.</p></div>
-          <div class="card"><h4>Optional AI tags</h4><p>Off by default. Add a Gemini key to get descriptive tags, nothing else changes.</p></div>
+            alt="Library health page listing duplicates and photos without a date or location" />
         </div>
       </section>
 
-      <section class="wrap" id="how">
-        <h2>How it works</h2>
-        <p class="lead">One Python process, one folder of photos, one database file. Small enough to read in an afternoon.</p>
-        <ol class="how">
-          <li><div><b>You add a photo.</b> <span>Upload it, or drop it in the photos folder.</span></div></li>
-          <li><div><b>It's checked.</b> <span>The real file type must match its extension; exact copies are refused.</span></div></li>
-          <li><div><b>It's read.</b> <span>EXIF date, camera and GPS, a 400px thumbnail, and a visual fingerprint for duplicates.</span></div></li>
-          <li><div><b>It's placed.</b> <span>The GPS position becomes a street address (OpenStreetMap). Optional AI tags come last, so they can never break anything.</span></div></li>
-        </ol>
-        <p class="note" style="text-align:left">
-          FastAPI, SQLite and React. Read the <a href="https://github.com/myselfmankar/photostack/blob/main/docs/ARCHITECTURE.md">architecture notes</a>
-          for the data model and the reasoning behind each design decision.
-        </p>
+      <section id="more">
+        <div class="wrap">
+          <h2>And <em>much</em> more…</h2>
+          <ul class="more">
+          <li>
+            <div class="icon"><i data-lucide="calendar-heart"></i></div>
+            <div><b>On this day</b><span>Photos from this date in past years, at the top of your timeline.</span></div>
+          </li>
+          <li>
+            <div class="icon"><i data-lucide="search"></i></div>
+            <div><b>Search</b><span>Find photos by place, camera or tag.</span></div>
+          </li>
+          <li>
+            <div class="icon"><i data-lucide="aperture"></i></div>
+            <div><b>Photo details</b><span>Date, camera, lens and exposure are read from every photo and shown beside it.</span></div>
+          </li>
+          <li>
+            <div class="icon"><i data-lucide="smartphone"></i></div>
+            <div><b>iPhone photos</b><span>HEIC photos just work, no converting needed.</span></div>
+          </li>
+          <li>
+            <div class="icon"><i data-lucide="zap"></i></div>
+            <div><b>Fast</b><span>Small thumbnails are made once, so even big libraries scroll smoothly.</span></div>
+          </li>
+          <li>
+            <div class="icon"><i data-lucide="eye-off"></i></div>
+            <div><b>Private</b><span>Your photos are yours. Nothing leaves your server.</span></div>
+          </li>
+          </ul>
+        </div>
       </section>
 
       <div class="wrap">
         <div class="cta">
           <h2>See it with real photos</h2>
-          <p>32 photos from eight cities, with dates, cameras and locations. Click around; you can't break it.</p>
+          <p>Photos from eight cities, with dates and places. Click around; you can't break it.</p>
           <a class="btn primary" href="https://photostack.onrender.com">Open the live demo →</a>
         </div>
       </div>
@@ -241,5 +218,8 @@
         </span>
       </div>
     </footer>
+    <!-- Icons: Lucide (https://lucide.dev), loaded from a CDN and pinned to one version. -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>window.lucide && lucide.createIcons();</script>
   </body>
 </html>
